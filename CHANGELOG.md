@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
 ### Added
 
 - Peloton account device (cloud): workout in progress, average power, cadence, calories, duration and distance of the last workout, last workout title, total workouts.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The template demo devices, weather example and their manifest entries, tests and docs.
 
-[Unreleased]: https://github.com/gboulvin/gladys-peloton/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-peloton/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-peloton/releases/tag/v1.1.0
