@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Peloton integration, created from the Gladys JavaScript template.
+- Peloton account device (cloud): workout in progress, average power, cadence, calories, duration and distance of the last workout, last workout title, total workouts.
+- Scene triggers `workout_started` and `workout_completed`, scene action `refresh_workouts`, dashboard widget `peloton_status`.
+- Account settings (username, password, refresh interval) and a "Test the Peloton connection" action.
+- Real descriptions and texts in English, French, German and Spanish, and a cover image.
+
+### Changed
+
+- Checked `@gladysassistant/integration-sdk`: 0.16.1 is already the latest version.
+
+### Removed
+
+- The template demo devices, weather example and their manifest entries, tests and docs.
 
 [Unreleased]: https://github.com/gboulvin/gladys-peloton/commits/main

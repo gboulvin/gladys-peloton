@@ -2,7 +2,7 @@
   "name": "gladys-peloton",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Peloton integration for Gladys Assistant: workouts, power, cadence, calories.",
   "type": "module",
   "main": "index.js",
   "scripts": {

@@ -1,20 +1,30 @@
 # Peloton
 
-Peloton account: past and current workouts, power, cadence, calories
+Peloton account: past and current workouts, power, cadence, calories. The integration reads your Peloton account (read-only) and shows it in Gladys.
 
 ## Installation
 
 1. In Gladys, open **Integrations**, then the external integrations store.
 2. Search for **Peloton** and click **Install**.
-3. Wait for the container to start: the integration shows up in the list.
+3. Wait for the container to start, then open its **Configuration** tab.
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+- **Username or email** and **Password** of your Peloton account. The password stays in Gladys and is only sent to Peloton. Use **Test the Peloton connection** to check them.
+- **Refresh interval**: how often Peloton is read, 60 to 3600 seconds (300 by default).
+
+Peloton is a cloud service: there is no local mode. It has no public API, so the integration uses the same web API as the Peloton site, which can change without notice.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Open the discovery tab and add the **Peloton** device. It holds read-only sensors: workout in progress, and for the last workout the average power (W), average cadence (rpm), calories (kcal), duration (min), distance (km), the last workout title and your total number of workouts. A figure the workout does not have (power in a yoga class) is left unchanged.
+
+## Scenes and dashboards
+
+- Trigger **Workout started**: a workout begins. Filter by discipline; variables: `discipline`, `title`.
+- Trigger **Workout completed**: a workout ends. Filter by discipline; variables: `discipline`, `title`, `duration_minutes`, `calories`, `distance_km`, `avg_power`, `avg_cadence`. Workouts already on the account when the integration starts do not fire it.
+- Action **Refresh Peloton data**: reads the account now. Outputs: `in_workout`, `total_workouts`, `last_calories`. It never fires a trigger.
+- Widget **Peloton**: power and calories tiles, workout in progress, last workout, total, and a refresh button.
 
 ## Help
 
