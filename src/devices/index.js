@@ -1,153 +1,120 @@
 // -----------------------------------------------------------------------------
-// Device registry.
-//
-// Add or remove device types here. Each device lives in its own file and
-// exposes the same shape:
-//   - key                        : short identifier (used in logs)
-//   - deviceExternalId(gladys)   : the device external_id (for dispatch)
-//   - buildDevice(gladys, config): the discovery payload sent to Gladys. Every
-//     feature carries `name`, `min`, `max`, `read_only` and `has_feedback`,
-//     even a text or image one (min: 0, max: 0): see switchDevice.js
-//   - onPoll(gladys, config)      (optional): periodic read, for a device
-//     published with a `poll_frequency` (see createPoller below)
-//   - onSetValue(gladys, {...})   (optional): run a user command
-//   - onGetImage(gladys, {...})   (optional): fresh camera capture, resolved
-//     as an `image/jpg;base64,...` string (cameras only)
-//   - startPush(gladys, config)   (optional): subscribe to a real-time stream
-//   - transport(gladys, config)   (optional): effective transport of the
-//     device, shown as a badge in Gladys. Either a plain string ('local' |
-//     'cloud' | 'unreachable') or an object `{ transport, degraded, message }`
-//     to also flag the "works, but not nominal" state (orange dot + tooltip)
-//   - identify(gladys, {...})     (optional): make the physical device signal
-//     itself (blink...), used by the `identify` manifest action
-//   - actions                     (optional): manifest action handlers, keyed
-//     by the action `key` declared in gladys-assistant-integration.json
-//   - sceneTriggers               (optional): keys of the manifest
-//     `scene_triggers` the device fires with `gladys.publishSceneEvent`
+// Account sync: reads Peloton, publishes the states and fires the scene
+// triggers. One instance per process (index.js); tests create their own.
 // -----------------------------------------------------------------------------
 
-import { DEVICE_POLL_FREQUENCIES } from '@gladysassistant/integration-sdk';
-import { weatherStation } from './weatherStation.js';
-import { switchDevice } from './switchDevice.js';
-import { light } from './light.js';
-import { plug } from './plug.js';
-import { motionSensor } from './motionSensor.js';
-import { camera } from './camera.js';
+import { createLogger, DEVICE_POLL_FREQUENCIES } from '@gladysassistant/integration-sdk';
+import { fetchSnapshot } from '../peloton.js';
+import { buildDevice, buildStates, DEVICE_TYPE } from './account.js';
 
-export const DEVICE_BLUEPRINTS = [weatherStation, switchDevice, light, plug, motionSensor, camera];
+const logger = createLogger({ name: 'peloton-sync' });
 
-// Every scene trigger key the devices fire: each one must be declared in the
-// manifest `scene_triggers` field, or the core answers 404 (see the tests).
-export const SCENE_TRIGGER_KEYS = DEVICE_BLUEPRINTS.flatMap((bp) => bp.sceneTriggers ?? []);
+export const WORKOUT_STARTED_TRIGGER = 'workout_started';
+export const WORKOUT_COMPLETED_TRIGGER = 'workout_completed';
 
-/**
- * Build the discovery payload for Gladys (all devices).
- */
-export function buildDiscoveredDevices(gladys, config) {
-  return DEVICE_BLUEPRINTS.map((bp) => bp.buildDevice(gladys, config));
-}
+// Every scene trigger key the code fires: each one must be declared in the
+// manifest `scene_triggers`, or the core answers 404 (see the tests).
+export const SCENE_TRIGGER_KEYS = [WORKOUT_STARTED_TRIGGER, WORKOUT_COMPLETED_TRIGGER];
 
-/**
- * Find the blueprint that owns a given device, from its external_id
- * (used to route onPoll / onSetValue / onGetImage to the right device).
- */
-export function findBlueprintByDevice(gladys, device) {
-  return DEVICE_BLUEPRINTS.find((bp) => bp.deviceExternalId(gladys) === device.external_id);
-}
+const hasCredentials = (config) => Boolean(config.username && config.password);
 
-// Gladys' poll ticks drift by a few milliseconds: a read due within the next
-// half-minute runs now, so a 300 s interval does not slip to 360 s.
-const POLL_TOLERANCE_MS = DEVICE_POLL_FREQUENCIES.EVERY_MINUTES / 2;
+export function createSync({ fetchImpl } = {}) {
+  let snapshot = null;
+  // Last workout seen: a completed workout is announced once, and never at
+  // the first read (the history that was already there is not news).
+  let seenWorkoutId = null;
+  let wasInWorkout = null;
+  let lastReadAt = null;
 
-/**
- * Create the `onPoll` dispatcher: route the poll to the owner blueprint, at
- * the refresh interval the user chose (`poll_frequency` config, in seconds).
- *
- * Gladys polls a device at a fixed pace, read once when the device is
- * created and at most once a minute (DEVICE_POLL_FREQUENCIES). The polled
- * devices declare that minute, and the slower interval of the config is
- * applied here by skipping the polls in between: the user can change it at
- * any time, without re-creating the devices.
- *
- * Resolves `true` when the device was read, `false` when the poll was
- * skipped. A read that throws is retried at the next poll.
- */
-export function createPoller() {
-  const lastReads = new Map();
-  return async function pollDevice(gladys, device, config) {
-    const blueprint = findBlueprintByDevice(gladys, device);
-    if (!blueprint || typeof blueprint.onPoll !== 'function') {
-      return false;
+  const read = (config) => fetchSnapshot(config, fetchImpl);
+
+  async function fireEvents(gladys, next) {
+    if (next.inWorkout && wasInWorkout === false) {
+      // `discipline` is a filter of the trigger, so it must be set.
+      await gladys.publishSceneEvent(WORKOUT_STARTED_TRIGGER, {
+        discipline: next.last?.discipline ?? 'other',
+        title: next.last?.title ?? '',
+      });
     }
-    const now = Date.now();
-    const lastRead = lastReads.get(device.external_id);
-    if (
-      lastRead !== undefined &&
-      now - lastRead < config.poll_frequency * 1000 - POLL_TOLERANCE_MS
-    ) {
-      return false;
+    const { last } = next;
+    if (last && !next.inWorkout && seenWorkoutId !== null && last.id !== seenWorkoutId) {
+      await gladys.publishSceneEvent(WORKOUT_COMPLETED_TRIGGER, {
+        discipline: last.discipline,
+        title: last.title,
+        duration_minutes: last.durationMinutes,
+        calories: last.calories,
+        distance_km: last.distanceKm,
+        avg_power: last.avgPower === null ? null : Math.round(last.avgPower),
+        avg_cadence: last.avgCadence === null ? null : Math.round(last.avgCadence),
+      });
     }
-    await blueprint.onPoll(gladys, config);
-    lastReads.set(device.external_id, now);
-    return true;
-  };
-}
-
-/**
- * Build the `publishTransports` payload: one entry per blueprint that reports
- * its effective transport (dual-channel devices). Devices with a single,
- * obvious channel simply do not implement `transport()`.
- *
- * A blueprint returns either a plain transport string, or an object
- * `{ transport, degraded, message }` when it needs to flag a degraded state
- * (SDK v0.7+): "it works, but not in the nominal mode" — e.g. local preferred
- * but refused, falling back to cloud. Entries WITHOUT `degraded` clear a
- * previously published degraded state, so nominal blueprints have nothing
- * special to do.
- */
-export function buildTransportEntries(gladys, config) {
-  return DEVICE_BLUEPRINTS.filter((bp) => typeof bp.transport === 'function').map((bp) => {
-    const reported = bp.transport(gladys, config);
-    const entry = typeof reported === 'string' ? { transport: reported } : reported;
-    return { external_id: bp.deviceExternalId(gladys), ...entry };
-  });
-}
-
-/**
- * Make a device signal itself (blink...) so the user can spot it among
- * identical hardware. Resolves `false` when the device has no way to.
- *
- * Written once, reached from three surfaces: the `identify` manifest action
- * (Configuration screen), the `identify_device` scene action (src/scenes.js)
- * and the button of the `demo_status` dashboard widget (src/widgets.js).
- */
-export async function signalDevice(gladys, externalId, config) {
-  const blueprint = findBlueprintByDevice(gladys, { external_id: externalId });
-  if (!blueprint || typeof blueprint.identify !== 'function') {
-    return false;
   }
-  await blueprint.identify(gladys, { config });
-  return true;
-}
 
-/**
- * Handler of the `identify` manifest action: make the chosen device signal
- * itself, and say so under the button.
- *
- * `externalId` comes from the action's dynamic select (`"source": "devices"`
- * in the manifest): the Configuration screen populates the options with the
- * integration's OWN created devices (label = device name, value =
- * external_id), so the user never copies an identifier by hand.
- */
-export async function identifyDevice(gladys, externalId, config) {
-  if (!(await signalDevice(gladys, externalId, config))) {
-    return {
-      en: 'This device has no way to signal itself.',
-      fr: 'Cet appareil ne peut pas se signaler.',
-    };
-  }
   return {
-    en: 'Look around: the device is signalling itself.',
-    fr: "Regardez autour de vous : l'appareil se signale.",
+    /** Last snapshot read, `null` before the first successful read. */
+    get snapshot() {
+      return snapshot;
+    },
+
+    /**
+     * Log in and build the discovery payload. Empty without credentials, so
+     * Gladys shows nothing instead of failing.
+     */
+    async discover(gladys, config) {
+      if (!hasCredentials(config)) {
+        return [];
+      }
+      snapshot = await read(config);
+      return [buildDevice(gladys, snapshot.userId)];
+    },
+
+    /**
+     * Read Peloton and publish. `events: false` for a refresh the user asked
+     * for in a scene: firing a trigger from an action could loop.
+     * Resolves the snapshot.
+     */
+    async refresh(gladys, config, { events = true } = {}) {
+      if (!hasCredentials(config)) {
+        throw new Error('Peloton username and password are not configured');
+      }
+      const next = await read(config);
+      await gladys.publishStates(buildStates(gladys, next.userId, next));
+      if (events) {
+        await fireEvents(gladys, next);
+      }
+      wasInWorkout = next.inWorkout;
+      if (next.last && !next.inWorkout) {
+        seenWorkoutId = next.last.id;
+      } else {
+        // First read with no workout, or during one: the history is "seen"
+        // (empty marker), and the workout in progress counts when it ends.
+        seenWorkoutId ??= '';
+      }
+      lastReadAt = Date.now();
+      snapshot = next;
+      logger.debug('Peloton refreshed');
+      return next;
+    },
+
+    /**
+     * Device poll. Gladys polls once a minute at most: the slower interval the
+     * user chose (`poll_frequency`) is applied by skipping the polls between.
+     * Resolves `false` when skipped. A failed read is retried at the next poll.
+     */
+    async poll(gladys, device, config) {
+      const own = snapshot && gladys.externalIds(DEVICE_TYPE, String(snapshot.userId)).device;
+      if (device.external_id !== own) {
+        return false;
+      }
+      const tolerance = DEVICE_POLL_FREQUENCIES.EVERY_MINUTES / 2;
+      if (
+        lastReadAt !== null &&
+        Date.now() - lastReadAt < config.poll_frequency * 1000 - tolerance
+      ) {
+        return false;
+      }
+      await this.refresh(gladys, config);
+      return true;
+    },
   };
 }

@@ -4,78 +4,98 @@
   "name": "Peloton",
   "description": {
     "en": "Peloton account: past and current workouts, power, cadence, calories",
-    "fr": "Intégration Peloton pour Gladys Assistant.",
-    "de": "Peloton-Integration für Gladys Assistant.",
-    "es": "Integración de Peloton para Gladys Assistant."
+    "fr": "Compte Peloton : séances passées et en cours, puissance, cadence, calories",
+    "de": "Peloton-Konto: Trainings, Leistung, Trittfrequenz und Kalorien in Gladys",
+    "es": "Cuenta Peloton: entrenamientos, potencia, cadencia y calorías en Gladys"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-peloton:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-peloton/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with your Peloton account. Gladys reads your workouts (read-only) from the Peloton cloud; nothing is written.",
+        "fr": "Connectez-vous avec votre compte Peloton. Gladys lit vos séances (lecture seule) depuis le cloud Peloton, sans rien écrire.",
+        "de": "Melden Sie sich mit Ihrem Peloton-Konto an. Gladys liest Ihre Trainings (nur lesend) aus der Peloton-Cloud, es wird nichts geschrieben.",
+        "es": "Inicie sesión con su cuenta de Peloton. Gladys lee sus entrenamientos (solo lectura) desde la nube de Peloton, sin escribir nada."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.onepeloton.com/",
+          "label": {
+            "en": "Peloton website",
+            "fr": "Site Peloton",
+            "de": "Peloton-Website",
+            "es": "Sitio de Peloton"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Username or email",
+        "fr": "Identifiant ou e-mail",
+        "de": "Benutzername oder E-Mail",
+        "es": "Usuario o correo"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The username or email of your Peloton account.",
+        "fr": "L'identifiant ou l'e-mail de votre compte Peloton.",
+        "de": "Benutzername oder E-Mail Ihres Peloton-Kontos.",
+        "es": "El usuario o correo de su cuenta de Peloton."
+      },
+      "placeholder": {
+        "en": "e.g. you@example.com",
+        "fr": "ex. vous@exemple.fr",
+        "de": "z. B. sie@beispiel.de",
+        "es": "p. ej. usted@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "The password of your Peloton account. It stays in Gladys and is only sent to Peloton.",
+        "fr": "Le mot de passe de votre compte Peloton. Il reste dans Gladys et n'est envoyé qu'à Peloton.",
+        "de": "Das Passwort Ihres Peloton-Kontos. Es bleibt in Gladys und wird nur an Peloton gesendet.",
+        "es": "La contraseña de su cuenta de Peloton. Se queda en Gladys y solo se envía a Peloton."
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often Peloton is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de Peloton, en secondes (une minute minimum).",
+        "de": "Wie oft Peloton gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Cada cuánto se lee Peloton, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,95 +105,399 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Peloton connection",
+        "fr": "Tester la connexion Peloton",
+        "de": "Peloton-Verbindung testen",
+        "es": "Probar la conexión con Peloton"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "workout_started",
+      "label": {
+        "en": "Workout started",
+        "fr": "Séance démarrée",
+        "de": "Training gestartet",
+        "es": "Entrenamiento iniciado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A Peloton workout has just started on the account.",
+        "fr": "Une séance Peloton vient de démarrer sur le compte.",
+        "de": "Ein Peloton-Training wurde auf dem Konto gestartet.",
+        "es": "Un entrenamiento de Peloton acaba de empezar en la cuenta."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
+          "key": "discipline",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Discipline",
+            "fr": "Discipline",
+            "de": "Disziplin",
+            "es": "Disciplina"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "cycling",
+              "label": {
+                "en": "Cycling",
+                "fr": "Vélo",
+                "de": "Radfahren",
+                "es": "Ciclismo"
+              }
+            },
+            {
+              "value": "running",
+              "label": {
+                "en": "Running",
+                "fr": "Course",
+                "de": "Laufen",
+                "es": "Correr"
+              }
+            },
+            {
+              "value": "walking",
+              "label": {
+                "en": "Walking",
+                "fr": "Marche",
+                "de": "Gehen",
+                "es": "Caminar"
+              }
+            },
+            {
+              "value": "strength",
+              "label": {
+                "en": "Strength",
+                "fr": "Renforcement",
+                "de": "Kraft",
+                "es": "Fuerza"
+              }
+            },
+            {
+              "value": "yoga",
+              "label": {
+                "en": "Yoga",
+                "fr": "Yoga",
+                "de": "Yoga",
+                "es": "Yoga"
+              }
+            },
+            {
+              "value": "cardio",
+              "label": {
+                "en": "Cardio",
+                "fr": "Cardio",
+                "de": "Cardio",
+                "es": "Cardio"
+              }
+            },
+            {
+              "value": "stretching",
+              "label": {
+                "en": "Stretching",
+                "fr": "Étirements",
+                "de": "Dehnen",
+                "es": "Estiramientos"
+              }
+            },
+            {
+              "value": "meditation",
+              "label": {
+                "en": "Meditation",
+                "fr": "Méditation",
+                "de": "Meditation",
+                "es": "Meditación"
+              }
+            },
+            {
+              "value": "other",
+              "label": {
+                "en": "Other",
+                "fr": "Autre",
+                "de": "Andere",
+                "es": "Otro"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "discipline",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Discipline",
+            "fr": "Discipline",
+            "de": "Disziplin",
+            "es": "Disciplina"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Class title",
+            "fr": "Titre du cours",
+            "de": "Kurstitel",
+            "es": "Título de la clase"
+          }
+        }
+      ]
+    },
+    {
+      "key": "workout_completed",
+      "label": {
+        "en": "Workout completed",
+        "fr": "Séance terminée",
+        "de": "Training beendet",
+        "es": "Entrenamiento terminado"
+      },
+      "description": {
+        "en": "A Peloton workout has just ended, with its figures.",
+        "fr": "Une séance Peloton vient de se terminer, avec ses chiffres.",
+        "de": "Ein Peloton-Training ist beendet, mit seinen Werten.",
+        "es": "Un entrenamiento de Peloton acaba de terminar, con sus cifras."
+      },
+      "fields": [
+        {
+          "key": "discipline",
+          "type": "multi_select",
+          "label": {
+            "en": "Discipline",
+            "fr": "Discipline",
+            "de": "Disziplin",
+            "es": "Disciplina"
+          },
+          "options": [
+            {
+              "value": "cycling",
+              "label": {
+                "en": "Cycling",
+                "fr": "Vélo",
+                "de": "Radfahren",
+                "es": "Ciclismo"
+              }
+            },
+            {
+              "value": "running",
+              "label": {
+                "en": "Running",
+                "fr": "Course",
+                "de": "Laufen",
+                "es": "Correr"
+              }
+            },
+            {
+              "value": "walking",
+              "label": {
+                "en": "Walking",
+                "fr": "Marche",
+                "de": "Gehen",
+                "es": "Caminar"
+              }
+            },
+            {
+              "value": "strength",
+              "label": {
+                "en": "Strength",
+                "fr": "Renforcement",
+                "de": "Kraft",
+                "es": "Fuerza"
+              }
+            },
+            {
+              "value": "yoga",
+              "label": {
+                "en": "Yoga",
+                "fr": "Yoga",
+                "de": "Yoga",
+                "es": "Yoga"
+              }
+            },
+            {
+              "value": "cardio",
+              "label": {
+                "en": "Cardio",
+                "fr": "Cardio",
+                "de": "Cardio",
+                "es": "Cardio"
+              }
+            },
+            {
+              "value": "stretching",
+              "label": {
+                "en": "Stretching",
+                "fr": "Étirements",
+                "de": "Dehnen",
+                "es": "Estiramientos"
+              }
+            },
+            {
+              "value": "meditation",
+              "label": {
+                "en": "Meditation",
+                "fr": "Méditation",
+                "de": "Meditation",
+                "es": "Meditación"
+              }
+            },
+            {
+              "value": "other",
+              "label": {
+                "en": "Other",
+                "fr": "Autre",
+                "de": "Andere",
+                "es": "Otro"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "discipline",
+          "type": "string",
+          "label": {
+            "en": "Discipline",
+            "fr": "Discipline",
+            "de": "Disziplin",
+            "es": "Disciplina"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Class title",
+            "fr": "Titre du cours",
+            "de": "Kurstitel",
+            "es": "Título de la clase"
+          }
+        },
+        {
+          "key": "duration_minutes",
+          "type": "number",
+          "label": {
+            "en": "Duration (min)",
+            "fr": "Durée (min)",
+            "de": "Dauer (Min.)",
+            "es": "Duración (min)"
+          }
+        },
+        {
+          "key": "calories",
+          "type": "number",
+          "label": {
+            "en": "Calories (kcal)",
+            "fr": "Calories (kcal)",
+            "de": "Kalorien (kcal)",
+            "es": "Calorías (kcal)"
+          }
+        },
+        {
+          "key": "distance_km",
+          "type": "number",
+          "label": {
+            "en": "Distance (km)",
+            "fr": "Distance (km)",
+            "de": "Distanz (km)",
+            "es": "Distancia (km)"
+          }
+        },
+        {
+          "key": "avg_power",
+          "type": "number",
+          "label": {
+            "en": "Average power (W)",
+            "fr": "Puissance moyenne (W)",
+            "de": "Ø Leistung (W)",
+            "es": "Potencia media (W)"
+          }
+        },
+        {
+          "key": "avg_cadence",
+          "type": "number",
+          "label": {
+            "en": "Average cadence (rpm)",
+            "fr": "Cadence moyenne (tr/min)",
+            "de": "Ø Trittfrequenz (U/min)",
+            "es": "Cadencia media (rpm)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_workouts",
+      "label": {
+        "en": "Refresh Peloton data",
+        "fr": "Actualiser les données Peloton",
+        "de": "Peloton-Daten aktualisieren",
+        "es": "Actualizar datos de Peloton"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the account now and return the workout state.",
+        "fr": "Lit le compte maintenant et renvoie l'état des séances.",
+        "de": "Liest das Konto jetzt und gibt den Trainingsstatus zurück.",
+        "es": "Lee la cuenta ahora y devuelve el estado de los entrenamientos."
+      },
+      "timeout_seconds": 30,
       "outputs": [
         {
-          "key": "signalled",
+          "key": "in_workout",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Workout in progress",
+            "fr": "Séance en cours",
+            "de": "Training läuft",
+            "es": "Entrenamiento en curso"
+          }
+        },
+        {
+          "key": "total_workouts",
+          "type": "number",
+          "label": {
+            "en": "Total workouts",
+            "fr": "Séances au total",
+            "de": "Trainings gesamt",
+            "es": "Entrenamientos totales"
+          }
+        },
+        {
+          "key": "last_calories",
+          "type": "number",
+          "label": {
+            "en": "Calories of the last workout",
+            "fr": "Calories de la dernière séance",
+            "de": "Kalorien des letzten Trainings",
+            "es": "Calorías del último entrenamiento"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "peloton_status",
+      "label": {
+        "en": "Peloton",
+        "fr": "Peloton",
+        "de": "Peloton",
+        "es": "Peloton"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Workout in progress, last workout, power, calories and a refresh button.",
+        "fr": "Séance en cours, dernière séance, puissance, calories et bouton d'actualisation.",
+        "de": "Laufendes Training, letztes Training, Leistung, Kalorien und Aktualisieren-Taste.",
+        "es": "Entrenamiento en curso, último, potencia, calorías y botón de actualizar."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 30
     }
   ]
 }

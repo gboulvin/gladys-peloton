@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <rect width="800" height="534" fill="#181a1b"/>
+  <circle cx="400" cy="200" r="120" fill="none" stroke="#df1c2f" stroke-width="22"/>
+  <path d="M340 140 L340 260 M340 140 L410 140 Q450 140 450 185 Q450 230 410 230 L340 230" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="120,400 220,400 260,350 310,440 360,380 410,400 520,400 560,330 610,430 650,400 680,400" fill="none" stroke="#df1c2f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="497" font-family="DejaVu Sans, Arial, sans-serif" font-size="52" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="8">PELOTON</text>
+</svg>
