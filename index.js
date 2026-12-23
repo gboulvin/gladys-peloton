@@ -12,6 +12,7 @@ import { createSync } from './src/devices/index.js';
 import { fetchSnapshot } from './src/peloton.js';
 import { SCENE_ACTIONS } from './src/scenes.js';
 import { WIDGETS, refreshWidgets } from './src/widgets.js';
+import { createConnectedListener } from './src/lifecycle.js';
 
 const gladys = new GladysIntegration();
 const sync = createSync();
@@ -93,10 +94,15 @@ async function initialize() {
 }
 
 // --- Connection lifecycle ----------------------------------------------------
-gladys.on('connected', async () => {
-  config = normalizeConfig(await gladys.getConfig());
-  await initialize();
-});
+gladys.on(
+  'connected',
+  createConnectedListener(gladys, {
+    configure: (newConfig) => {
+      config = normalizeConfig(newConfig);
+    },
+    start: initialize,
+  }),
+);
 
 gladys.handleShutdown((signal) => {
   logger.info(`Received ${signal} -> graceful shutdown`);
